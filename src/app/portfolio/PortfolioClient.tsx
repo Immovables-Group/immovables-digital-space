@@ -4,7 +4,9 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, ExternalLink } from 'lucide-react';
+import Image from 'next/image';
 import { urlFor } from '@/lib/sanity';
+import { caseStudies } from '@/lib/ids/content';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -20,57 +22,18 @@ const staggerContainer = {
   }
 };
 
-// Fallback projects data
-const fallbackProjects = [
-  {
-    title: 'TechVentures Platform',
-    category: 'Web Development',
-    industry: 'Technology',
-    description: 'A comprehensive tech investment platform with real-time portfolio tracking, AI-powered insights, and seamless user experience.',
-    results: ['300% increase in user engagement', '50% reduction in support tickets', '4.9/5 user satisfaction rating'],
-    gradient: 'from-[#F15924] to-[#FF4924]'
-  },
-  {
-    title: 'EstateFlow CRM',
-    category: 'Business Software',
-    industry: 'Real Estate',
-    description: 'Custom CRM solution for managing property listings, client relationships, and automated follow-ups.',
-    results: ['5x faster lead processing', '80% automation of routine tasks', '200% increase in conversions'],
-    gradient: 'from-[#2563EB] to-[#60a5fa]'
-  },
-  {
-    title: 'EduSmart System',
-    category: 'AI Automation',
-    industry: 'Education',
-    description: 'AI-powered student enrollment and management system with chatbot support and automated communications.',
-    results: ['60% reduction in admin work', '3x enrollment increase', '90% query automation'],
-    gradient: 'from-[#0A2540] to-[#0F172A]'
-  },
-  {
-    title: 'ShopNow E-commerce',
-    category: 'E-commerce',
-    industry: 'Retail',
-    description: 'Full-featured e-commerce platform with AI product recommendations and WhatsApp ordering integration.',
-    results: ['400% online sales growth', '25% higher average order value', '50% repeat customer rate'],
-    gradient: 'from-[#F15924] to-[#FF4924]'
-  },
-  {
-    title: 'LuxStay Booking',
-    category: 'Web Development',
-    industry: 'Hospitality',
-    description: 'Modern hotel booking website with AI concierge chatbot and integrated reservation management.',
-    results: ['45% increase in direct bookings', '70% reduction in call volume', '35% higher guest satisfaction'],
-    gradient: 'from-[#2563EB] to-[#60a5fa]'
-  },
-  {
-    title: 'FinTrack Dashboard',
-    category: 'Business Software',
-    industry: 'Finance',
-    description: 'Financial analytics dashboard with real-time reporting, automated alerts, and predictive insights.',
-    results: ['Real-time financial visibility', '80% faster reporting', 'Fraud detection automation'],
-    gradient: 'from-[#0A2540] to-[#0F172A]'
-  }
-];
+// Fallback: only real, publicly linked IDS projects (see src/lib/ids/content.ts).
+const fallbackProjects = caseStudies.map((cs) => ({
+  title: cs.client,
+  category: cs.slug === 'premium-properties' ? 'Digital Marketing' : cs.slug === 'affordable-gadgets' ? 'E-commerce' : 'Web Development',
+  industry: cs.industry,
+  description: cs.summary,
+  technologies: cs.technology,
+  gradient: 'from-[#0A2540] to-[#2563EB]',
+  slug: cs.slug,
+  imageSrc: cs.image,
+  link: cs.liveUrl,
+}));
 
 const categoryGradients: Record<string, string> = {
   'Web Development': 'from-[#F15924] to-[#FF4924]',
@@ -109,10 +72,11 @@ export default function PortfolioClient({ projects: sanityProjects }: PortfolioC
     category: project.category || 'Web Development',
     industry: project.client || 'Technology',
     description: project.description || '',
-    results: project.results || [],
+    // Result claims are not shown until verified; see case study pages.
+    technologies: project.technologies || [],
     gradient: categoryGradients[project.category || 'Web Development'] || 'from-[#0A2540] to-[#0F172A]',
     slug: project.slug?.current,
-    image: project.image,
+    imageSrc: project.image ? urlFor(project.image).width(1200).url() : undefined,
     link: project.link
   })) : fallbackProjects;
 
@@ -186,13 +150,16 @@ export default function PortfolioClient({ projects: sanityProjects }: PortfolioC
                 variants={fadeInUp}
                 className="bg-white rounded-2xl overflow-hidden shadow-lg card-hover group"
               >
-                <div className={`h-48 bg-gradient-to-br ${project.gradient} relative`}>
+                <Link href={project.slug ? `/portfolio/${project.slug}` : project.link || '#'} className={`block h-48 bg-gradient-to-br ${project.gradient} relative overflow-hidden`}>
+                  {project.imageSrc && (
+                    <Image src={project.imageSrc} alt={`${project.title} website`} fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                  )}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50">
-                    <button className="bg-white text-[#1E293B] px-6 py-2 rounded-lg font-semibold flex items-center gap-2">
-                      View Project <ExternalLink size={16} />
-                    </button>
+                    <span className="bg-white text-[#1E293B] px-6 py-2 rounded-lg font-semibold flex items-center gap-2">
+                      View Case Study <ExternalLink size={16} />
+                    </span>
                   </div>
-                </div>
+                </Link>
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-3">
                     <span className="text-xs font-semibold text-[#F15924] bg-[#F15924]/10 px-3 py-1 rounded-full">
@@ -206,17 +173,16 @@ export default function PortfolioClient({ projects: sanityProjects }: PortfolioC
                   <p className="text-gray-600 text-sm mb-4">
                     {project.description}
                   </p>
-                  <div className="border-t pt-4">
-                    <p className="text-xs font-semibold text-gray-500 mb-2">KEY RESULTS</p>
-                    <ul className="space-y-1">
-                      {project.results.map((result, i) => (
-                        <li key={i} className="text-sm text-gray-600 flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 bg-[#F15924] rounded-full" />
-                          {result}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {project.technologies.length > 0 && (
+                    <div className="border-t pt-4">
+                      <p className="text-xs font-semibold text-gray-500 mb-2">TECHNOLOGY</p>
+                      <div className="flex flex-wrap gap-2">
+                        {project.technologies.map((t) => (
+                          <span key={t} className="text-xs text-gray-600 bg-[#F8FAFC] px-2.5 py-1 rounded-full">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             ))}
@@ -234,29 +200,18 @@ export default function PortfolioClient({ projects: sanityProjects }: PortfolioC
                   FEATURED CASE STUDY
                 </span>
                 <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-                  How We Increased Premium Properties&apos; Visibility by 300%
+                  Premium Properties: Digital Visibility and Lead Management
                 </h2>
                 <p className="text-gray-300 mb-8">
                   A comprehensive digital transformation that revolutionized how 
                   this real estate company generates and manages leads through 
                   AI-powered automation and strategic digital marketing.
                 </p>
-                <div className="grid grid-cols-3 gap-6 mb-8">
-                  <div>
-                    <p className="text-3xl font-bold text-[#F15924]">300%</p>
-                    <p className="text-sm text-gray-400">Visibility Increase</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-[#F15924]">5x</p>
-                    <p className="text-sm text-gray-400">Lead Generation</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-[#F15924]">40%</p>
-                    <p className="text-sm text-gray-400">Cost Reduction</p>
-                  </div>
-                </div>
+                <p className="text-sm text-gray-400 mb-8">
+                  Outcome figures will be published once they are measured against a documented baseline and confirmed with the client.
+                </p>
                 <Link 
-                  href="/contact"
+                  href="/portfolio/premium-properties"
                   className="inline-flex items-center gap-2 bg-[#F15924] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#FF4924] transition-colors"
                 >
                   Read Full Case Study <ArrowRight size={18} />

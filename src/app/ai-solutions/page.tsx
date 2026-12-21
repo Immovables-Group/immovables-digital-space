@@ -1,5 +1,13 @@
+import type { Metadata } from 'next';
 import { getAiSolutionsPage, getAiSolutions, client } from '@/lib/sanity';
 import AiSolutionsClient from './AiSolutionsClient';
+
+export const metadata: Metadata = {
+  title: 'AI & Automation',
+  description: 'AI employees, sales chatbots, WhatsApp bots, lead qualification, customer support AI and workflow automation from IDS.',
+  alternates: { canonical: '/ai-solutions' },
+};
+
 
 export const revalidate = 60;
 

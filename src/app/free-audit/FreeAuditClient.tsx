@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { auditChallenges } from '@/lib/ids/content';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowRight, 
@@ -106,11 +107,6 @@ const fallbackPageData = {
       description: 'Receive a detailed PDF report with actionable recommendations.'
     }
   ],
-  testimonial: {
-    quote: 'The free audit from IDS revealed optimization opportunities we had completely missed. Within 3 months of implementing their recommendations, our organic traffic increased by 150%.',
-    author: 'Adebayo Johnson',
-    role: 'CEO, Premium Properties Ltd'
-  },
   contactTitle: 'Have Questions?',
   contactDescription: 'Reach out to us directly if you have any questions about the free audit.',
   contactEmail: 'info@immovablestech.com'
@@ -177,7 +173,8 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
   const page = { ...fallbackPageData, ...pageData };
   const auditItems = page.auditIncludes || fallbackPageData.auditIncludes;
   const processSteps = page.processSteps || fallbackPageData.processSteps;
-  const testimonial = page.testimonial || fallbackPageData.testimonial;
+  // Testimonials are shown only when supplied (and approved) in Sanity.
+  const testimonial = pageData?.testimonial;
   const contactEmail = siteSettings?.email || page.contactEmail || fallbackPageData.contactEmail;
 
   // Form state
@@ -187,8 +184,12 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
     email: '',
     phone: '',
     industry: '',
+    teamSize: '',
+    currentTools: '',
+    timeline: '',
     challenge: ''
   });
+  const [challenges, setChallenges] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -197,6 +198,17 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+
+  // Carry over challenges picked on the homepage (/free-audit?challenges=a|b)
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('challenges');
+    if (!raw) return;
+    const picked = raw.split('|').filter((c) => auditChallenges.includes(c));
+    if (picked.length) setChallenges(picked);
+  }, []);
+
+  const toggleChallenge = (c: string) =>
+    setChallenges(prev => (prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,7 +221,8 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formType: 'free-audit',
-          ...formData
+          ...formData,
+          challenges
         })
       });
 
@@ -223,8 +236,12 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
           email: '',
           phone: '',
           industry: '',
+          teamSize: '',
+          currentTools: '',
+          timeline: '',
           challenge: ''
         });
+        setChallenges([]);
       } else {
         setSubmitStatus('error');
         setErrorMessage(result.error || 'Something went wrong. Please try again.');
@@ -330,7 +347,7 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
                           </div>
                         </div>
                         
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form id="audit-form" onSubmit={handleSubmit} className="space-y-4 scroll-mt-28">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="relative">
                               <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -369,14 +386,13 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
                           
                           <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-2">
-                              Website URL *
+                              Website URL <span className="font-normal text-gray-400">(if you have one)</span>
                             </label>
                             <input 
                               type="url"
                               name="websiteUrl"
                               value={formData.websiteUrl}
                               onChange={handleInputChange}
-                              required
                               className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200 placeholder:text-gray-400"
                               placeholder="https://yourwebsite.com"
                             />
@@ -412,9 +428,74 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
                             </div>
                           </div>
                           
+                          <fieldset>
+                            <legend className="block text-sm font-semibold text-gray-700 mb-2">
+                              What is slowing your business down?
+                            </legend>
+                            <div className="flex flex-wrap gap-2">
+                              {auditChallenges.map((c) => {
+                                const on = challenges.includes(c);
+                                return (
+                                  <button
+                                    key={c}
+                                    type="button"
+                                    aria-pressed={on}
+                                    onClick={() => toggleChallenge(c)}
+                                    className={`px-3 py-2 rounded-full text-sm border-2 transition-colors ${on ? 'border-[#F15924] bg-[#F15924] text-white' : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-[#F15924]/50'}`}
+                                  >
+                                    {c}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </fieldset>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                              <label htmlFor="teamSize" className="block text-sm font-semibold text-gray-700 mb-2">
+                                Team Size
+                              </label>
+                              <select id="teamSize" name="teamSize" value={formData.teamSize} onChange={handleInputChange} className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200">
+                                <option value="">Select team size</option>
+                                <option value="1-5">1–5 people</option>
+                                <option value="6-20">6–20 people</option>
+                                <option value="21-50">21–50 people</option>
+                                <option value="51-200">51–200 people</option>
+                                <option value="200+">200+ people</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label htmlFor="timeline" className="block text-sm font-semibold text-gray-700 mb-2">
+                                When do you want to start?
+                              </label>
+                              <select id="timeline" name="timeline" value={formData.timeline} onChange={handleInputChange} className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200">
+                                <option value="">Select timeline</option>
+                                <option value="asap">As soon as possible</option>
+                                <option value="1-3 months">Within 3 months</option>
+                                <option value="3-6 months">In 3–6 months</option>
+                                <option value="exploring">Just exploring</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label htmlFor="currentTools" className="block text-sm font-semibold text-gray-700 mb-2">
+                              Tools you use today <span className="font-normal text-gray-400">(optional)</span>
+                            </label>
+                            <input
+                              id="currentTools"
+                              type="text"
+                              name="currentTools"
+                              value={formData.currentTools}
+                              onChange={handleInputChange}
+                              className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200 placeholder:text-gray-400"
+                              placeholder="e.g. WhatsApp Business, Excel, QuickBooks"
+                            />
+                          </div>
+                          
                           <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-2">
-                              Main Challenge (Optional)
+                              Anything else we should know? (Optional)
                             </label>
                             <textarea 
                               name="challenge"
@@ -422,7 +503,7 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
                               onChange={handleInputChange}
                               rows={2}
                               className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200 placeholder:text-gray-400 resize-none"
-                              placeholder="What's your biggest digital challenge?"
+                              placeholder="Your biggest operational or digital challenge"
                             />
                           </div>
                           
@@ -574,6 +655,7 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
       </section>
 
       {/* Testimonial */}
+      {testimonial && (
       <section className="py-24 gradient-dark grid-pattern relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
@@ -597,6 +679,7 @@ export default function FreeAuditClient({ pageData, siteSettings }: FreeAuditCli
           </motion.div>
         </div>
       </section>
+      )}
 
       {/* Final CTA */}
       <section className="py-24 bg-white">

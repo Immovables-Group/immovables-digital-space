@@ -54,7 +54,7 @@ const fallbackIndustries = [
       'Automated follow-ups',
       'Digital marketing campaigns'
     ],
-    stats: '250% average increase in property inquiries'
+    stats: 'Every property enquiry captured and followed up'
   },
   {
     icon: 'GraduationCap',
@@ -69,7 +69,7 @@ const fallbackIndustries = [
       'AI admissions chatbots',
       'Parent communication systems'
     ],
-    stats: '3x improvement in enrollment conversion'
+    stats: 'Faster, smoother enrolment journeys'
   },
   {
     icon: 'ShoppingBag',
@@ -84,7 +84,7 @@ const fallbackIndustries = [
       'WhatsApp ordering bots',
       'Marketing automation'
     ],
-    stats: '180% increase in online sales'
+    stats: 'Shoppers served on the channels they use'
   },
   {
     icon: 'Store',
@@ -99,7 +99,7 @@ const fallbackIndustries = [
       'Customer service automation',
       'Analytics & reporting'
     ],
-    stats: '4x improvement in conversion rates'
+    stats: 'A clear path from product page to purchase'
   },
   {
     icon: 'Hotel',
@@ -114,7 +114,7 @@ const fallbackIndustries = [
       'Restaurant ordering apps',
       'Loyalty program platforms'
     ],
-    stats: '35% increase in direct bookings'
+    stats: 'More direct bookings, instant guest answers'
   },
   {
     icon: 'Briefcase',
@@ -129,7 +129,7 @@ const fallbackIndustries = [
       'Internal communications',
       'Business intelligence dashboards'
     ],
-    stats: '40% improvement in operational efficiency'
+    stats: 'Connected operations and clearer reporting'
   },
   {
     icon: 'Rocket',
@@ -144,7 +144,7 @@ const fallbackIndustries = [
       'Product analytics',
       'Scalable architecture'
     ],
-    stats: 'Average 6-week launch time'
+    stats: 'Launch fast on a foundation that scales'
   }
 ];
 
@@ -331,7 +331,7 @@ export default function IndustriesClient({ pageData, industries }: IndustriesCli
                     >
                       <IconComponent size={48} className="text-white" />
                     </motion.div>
-                    <p className="text-white text-lg font-medium mb-2">Results That Matter</p>
+                    <p className="text-white text-lg font-medium mb-2">What Changes</p>
                     <p className="text-[#F15924] text-xl font-bold">{industry.stats}</p>
                   </div>
                 </div>

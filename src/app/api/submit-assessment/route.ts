@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { escapeFields, headerSafe } from '@/lib/ids/escape';
 
 interface AssessmentData {
   name: string;
@@ -212,7 +213,9 @@ const formatUserEmail = (data: AssessmentData, maturity: any) => {
 
 export async function POST(request: NextRequest) {
   try {
-    const data: AssessmentData = await request.json();
+    const raw: AssessmentData = await request.json();
+    // Escape visitor-supplied text before it is placed into email HTML.
+    const data: AssessmentData = { ...escapeFields(raw), score: Number(raw.score) || 0 };
 
     // Validate required fields
     if (!data.email || !data.name) {
@@ -239,15 +242,15 @@ export async function POST(request: NextRequest) {
     const adminMailOptions = {
       from: `"IDS Assessment" <${emailFrom}>`,
       to: emailTo,
-      replyTo: data.email,
-      subject: `🎯 New Assessment: ${data.name} - ${maturity.level} (${data.score}%)`,
+      replyTo: headerSafe(raw.email, 254),
+      subject: `🎯 New Assessment: ${headerSafe(raw.name)} - ${maturity.level} (${data.score}%)`,
       html: formatAdminEmail(data, maturity),
     };
 
     // User results email
     const userMailOptions = {
       from: `"Immovables Digital Space" <${emailFrom}>`,
-      to: data.email,
+      to: headerSafe(raw.email, 254),
       subject: `Your Digital Maturity Report - ${maturity.level}`,
       html: formatUserEmail(data, maturity),
     };
