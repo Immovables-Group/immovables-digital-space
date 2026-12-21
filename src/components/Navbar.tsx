@@ -12,23 +12,27 @@ import {
   TrendingUp
 } from 'lucide-react';
 
+// Full list (mobile drawer). Every existing route stays reachable.
 const navItems = [
   { name: 'Home', href: '/', icon: Home },
-  { name: 'About', href: '/about', icon: Info },
-  { name: 'Services', href: '/services', icon: Settings },
-  { name: 'AI Solutions', href: '/ai-solutions', icon: Sparkles },
+  { name: 'Solutions', href: '/services', icon: Settings },
+  { name: 'AI & Automation', href: '/ai-solutions', icon: Sparkles },
   { name: 'Industries', href: '/industries', icon: Building2 },
-  { name: 'Portfolio', href: '/portfolio', icon: FolderOpen },
+  { name: 'Work', href: '/portfolio', icon: FolderOpen },
   { name: 'Packages', href: '/packages', icon: Package },
   { name: 'Insights', href: '/insights', icon: BookOpen },
+  { name: 'About', href: '/about', icon: Info },
   { name: 'Digital Maturity', href: '/digital-maturity', icon: TrendingUp, featured: true },
 ];
+
+// Desktop header: grouped and shorter; Home is the logo, Digital Maturity moves to the footer Tools group.
+const desktopItems = navItems.filter((item) => item.href !== '/' && item.href !== '/digital-maturity');
 
 // Bottom nav items for mobile (5 max for native feel)
 const bottomNavItems = [
   { name: 'Home', href: '/', icon: Home },
-  { name: 'Services', href: '/services', icon: Briefcase },
-  { name: 'Portfolio', href: '/portfolio', icon: LayoutGrid },
+  { name: 'Solutions', href: '/services', icon: Briefcase },
+  { name: 'Work', href: '/portfolio', icon: LayoutGrid },
   { name: 'Contact', href: '/contact', icon: Mail },
 ];
 
@@ -96,7 +100,7 @@ export default function Navbar() {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center space-x-1">
-              {navItems.map((item) => (
+              {desktopItems.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
@@ -121,10 +125,10 @@ export default function Navbar() {
                 Free Audit
               </Link>
               <Link
-                href="/contact"
-                className="btn-primary text-sm px-6 py-2.5"
+                href="/contact?intent=strategy"
+                className="btn-primary text-sm px-5 py-2.5 whitespace-nowrap"
               >
-                Contact Us
+                Strategy Session
               </Link>
             </div>
 
@@ -326,9 +330,6 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
-
-      {/* Spacer for bottom nav on mobile */}
-      <div className="h-20 lg:hidden" />
     </>
   );
 }

@@ -459,6 +459,28 @@ export async function getFeaturedProjects() {
   }
 }
 
+export async function getProjectBySlug(slug: string) {
+  try {
+    return await client.fetch(
+      `*[_type == "project" && slug.current == $slug][0] { _id, title, slug, client, image, category, description, technologies, link }`,
+      { slug }
+    );
+  } catch (error) {
+    console.error('Error fetching project by slug:', error);
+    return null;
+  }
+}
+
+export async function getProjectSlugs(): Promise<string[]> {
+  try {
+    const slugs = await client.fetch(`*[_type == "project" && defined(slug.current)].slug.current`);
+    return slugs || [];
+  } catch (error) {
+    console.error('Error fetching project slugs:', error);
+    return [];
+  }
+}
+
 export async function getServices() {
   try {
     const services = await client.fetch(queries.allServices);

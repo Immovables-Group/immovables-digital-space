@@ -359,7 +359,7 @@ export default function AboutClient({ teamMembers }: AboutClientProps) {
       </section>
 
       {/* Team Section */}
-      <section className="py-24 bg-[#FAFBFC]">
+      <section id="team" className="py-24 bg-[#FAFBFC] scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial="initial"

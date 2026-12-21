@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { escapeFields, headerSafe, safeUrl, escapeHtml } from '@/lib/ids/escape';
 
 interface FormData {
   formType: 'contact' | 'free-audit';
@@ -17,6 +18,10 @@ interface FormData {
   websiteUrl?: string;
   industry?: string;
   challenge?: string;
+  teamSize?: string;
+  currentTools?: string;
+  timeline?: string;
+  challenges?: string[];
 }
 
 // Create reusable transporter
@@ -253,7 +258,7 @@ const formatAuditEmail = (data: FormData) => {
           </tr>
           <tr>
             <td style="padding: 10px 0; color: #666;"><strong>Website URL:</strong></td>
-            <td style="padding: 10px 0; color: #333;"><a href="${data.websiteUrl}" target="_blank">${data.websiteUrl || 'Not provided'}</a></td>
+            <td style="padding: 10px 0; color: #333;">${data.websiteUrl ? `<a href="${escapeHtml(safeUrl(data.websiteUrl))}" target="_blank">${data.websiteUrl}</a>` : 'Not provided'}</td>
           </tr>
           <tr>
             <td style="padding: 10px 0; color: #666;"><strong>Email:</strong></td>
@@ -266,6 +271,22 @@ const formatAuditEmail = (data: FormData) => {
           <tr>
             <td style="padding: 10px 0; color: #666;"><strong>Industry:</strong></td>
             <td style="padding: 10px 0; color: #333;">${data.industry || 'Not specified'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; color: #666;"><strong>Team size:</strong></td>
+            <td style="padding: 10px 0; color: #333;">${data.teamSize || 'Not specified'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; color: #666;"><strong>Timeline:</strong></td>
+            <td style="padding: 10px 0; color: #333;">${data.timeline || 'Not specified'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; color: #666;"><strong>Current tools:</strong></td>
+            <td style="padding: 10px 0; color: #333;">${data.currentTools || 'Not specified'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; color: #666; vertical-align: top;"><strong>Challenges:</strong></td>
+            <td style="padding: 10px 0; color: #333;">${data.challenges && data.challenges.length ? data.challenges.join('<br>') : 'None selected'}</td>
           </tr>
         </table>
         <h2 style="color: #0A2540; border-bottom: 2px solid #F15924; padding-bottom: 10px; margin-top: 30px;">Main Challenge</h2>
@@ -288,7 +309,10 @@ const formatAuditEmail = (data: FormData) => {
 
 export async function POST(request: NextRequest) {
   try {
-    const data: FormData = await request.json();
+    const raw: FormData = await request.json();
+    // Escape every visitor-supplied value before it is placed into email HTML.
+    const data: FormData = escapeFields(raw);
+    if (raw.websiteUrl) data.websiteUrl = safeUrl(raw.websiteUrl) ? escapeHtml(raw.websiteUrl) : '';
 
     // Validate required fields
     if (!data.email) {
@@ -300,9 +324,8 @@ export async function POST(request: NextRequest) {
 
     // Log the submission
     console.log('Form submission received:', {
-      type: data.formType,
+      type: raw.formType,
       timestamp: new Date().toISOString(),
-      data
     });
 
     // Send email notifications
@@ -317,17 +340,17 @@ export async function POST(request: NextRequest) {
     const adminMailOptions = {
       from: `"IDS Website" <${emailFrom}>`,
       to: emailTo,
-      replyTo: data.email,
+      replyTo: headerSafe(raw.email, 254),
       subject: isContactForm 
-        ? `📩 New Contact: ${data.firstName || ''} ${data.lastName || ''} - ${data.service || 'General Inquiry'}`
-        : `🎯 Free Audit Request: ${data.businessName || data.email}`,
+        ? `📩 New Contact: ${headerSafe(raw.firstName)} ${headerSafe(raw.lastName)} - ${headerSafe(raw.service) || 'General Inquiry'}`
+        : `🎯 Free Audit Request: ${headerSafe(raw.businessName) || headerSafe(raw.email)}`,
       html: isContactForm ? formatContactEmail(data) : formatAuditEmail(data),
     };
 
     // User confirmation email
     const userMailOptions = {
       from: `"Immovables Digital Space" <${emailFrom}>`,
-      to: data.email,
+      to: headerSafe(raw.email, 254),
       subject: isContactForm 
         ? 'Thank You for Contacting Immovables Digital Space'
         : 'Your Free Digital Audit Request - Confirmed',

@@ -578,3 +578,137 @@ body {
   }
 }
 
+
+/* =====================================================================
+   IDS design system: AI-first experience
+   Colours: deep navy, vibrant orange, white, subtle blue.
+   ===================================================================== */
+:root {
+  --ids-ink: #061325;
+  --ids-navy: #0A2540;
+  --ids-navy-2: #0F2D4D;
+  --ids-orange: #F15924;
+  --ids-orange-2: #FF7A45;
+  --ids-blue: #2563EB;
+  --ids-blue-soft: #7FA8FF;
+  --ids-mist: #EEF3FA;
+  --ids-line: rgba(255, 255, 255, 0.12);
+  --ids-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ids-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.ids-section {
+  position: relative;
+  padding-block: clamp(5rem, 11vw, 9rem);
+}
+
+.ids-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ids-orange);
+}
+.ids-eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.ids-display {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-size: clamp(2.5rem, 6.2vw, 5.75rem);
+}
+
+.ids-h2 {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-size: clamp(2rem, 3.9vw, 3.4rem);
+}
+
+.ids-lead {
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.ids-grid-bg {
+  background-image:
+    linear-gradient(rgba(127, 168, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 168, 255, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.ids-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.3s var(--ids-ease), background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.ids-btn:focus-visible,
+.ids-focus:focus-visible {
+  outline: 2px solid var(--ids-orange-2);
+  outline-offset: 3px;
+}
+.ids-btn-primary {
+  background: var(--ids-orange);
+  color: #fff;
+  box-shadow: 0 10px 30px -10px rgba(241, 89, 36, 0.7);
+}
+.ids-btn-primary:hover { background: #ff6a33; transform: translateY(-2px); }
+.ids-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+.ids-btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.1); }
+.ids-btn-dark {
+  background: var(--ids-navy);
+  color: #fff;
+}
+.ids-btn-dark:hover { background: var(--ids-ink); transform: translateY(-2px); }
+
+.ids-glass {
+  background: rgba(10, 37, 64, 0.55);
+  border: 1px solid var(--ids-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.ids-word { display: inline-block; will-change: transform; }
+
+@keyframes ids-dash { to { stroke-dashoffset: -40; } }
+.ids-flow { stroke-dasharray: 4 8; animation: ids-dash 2.4s linear infinite; }
+
+@keyframes ids-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.ids-live-dot { animation: ids-pulse-dot 2s ease-in-out infinite; }
+
+/* Respect reduced-motion everywhere (CSS animations and transitions). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

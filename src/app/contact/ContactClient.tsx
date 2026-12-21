@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowRight, 
@@ -104,6 +104,26 @@ export default function ContactClient({ pageData, siteSettings, faqs }: ContactC
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Pre-select the enquiry type from links such as /contact?intent=strategy
+  useEffect(() => {
+    const intentMap: Record<string, string> = {
+      strategy: 'strategy',
+      enterprise: 'enterprise',
+      web: 'website',
+      website: 'website',
+      branding: 'branding',
+      marketing: 'marketing',
+      seo: 'seo',
+      ai: 'ai',
+      software: 'software',
+    };
+    const intent = new URLSearchParams(window.location.search).get('intent');
+    const service = intent ? intentMap[intent] : undefined;
+    if (service) {
+      setFormData(prev => (prev.service ? prev : { ...prev, service }));
+    }
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -356,11 +376,13 @@ export default function ContactClient({ pageData, siteSettings, faqs }: ContactC
                                 className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 focus:bg-white focus:border-[#F15924] focus:outline-none transition-all duration-200"
                               >
                                 <option value="">Select a service</option>
+                                <option value="strategy">Strategy Session</option>
+                                <option value="enterprise">Enterprise Software / ERP</option>
                                 <option value="website">Website Development</option>
                                 <option value="branding">Branding & Design</option>
                                 <option value="marketing">Digital Marketing</option>
                                 <option value="seo">SEO Services</option>
-                                <option value="ai">AI Automation</option>
+                                <option value="ai">AI & Automation</option>
                                 <option value="software">Business Software</option>
                                 <option value="all">Full Package</option>
                                 <option value="other">Other</option>

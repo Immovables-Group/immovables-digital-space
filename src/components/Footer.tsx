@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -26,20 +28,28 @@ const footerLinks = {
   company: [
     { name: 'About Us', href: '/about' },
     { name: 'Our Team', href: '/about#team' },
-    { name: 'Careers', href: '/careers' },
     { name: 'Contact', href: '/contact' },
+    { name: 'Book a Strategy Session', href: '/contact?intent=strategy' },
   ],
   services: [
-    { name: 'Web Development', href: '/services#web', icon: Code },
-    { name: 'AI Solutions', href: '/ai-solutions', icon: Bot },
-    { name: 'Digital Marketing', href: '/services#marketing', icon: Megaphone },
-    { name: 'Branding', href: '/services#branding', icon: Palette },
+    { name: 'Web Development', href: '/services/website-development', icon: Code },
+    { name: 'AI & Automation', href: '/ai-solutions', icon: Bot },
+    { name: 'Business Software & ERP', href: '/services/business-software', icon: Zap },
+    { name: 'Digital Marketing', href: '/services/digital-marketing', icon: Megaphone },
+    { name: 'Branding', href: '/services/branding-identity', icon: Palette },
   ],
   resources: [
     { name: 'Blog', href: '/insights' },
     { name: 'Case Studies', href: '/portfolio' },
     { name: 'Free Audit', href: '/free-audit' },
     { name: 'Packages', href: '/packages' },
+  ],
+  tools: [
+    { name: 'Digital Maturity Assessment', href: '/digital-maturity' },
+    { name: 'Digital Readiness Check', href: '/digital-readiness' },
+    { name: 'Solution Finder', href: '/solution-finder' },
+    { name: 'ROI Calculator', href: '/roi-calculator' },
+    { name: 'Marketing Budget Planner', href: '/marketing-budget' },
   ],
 };
 
@@ -50,6 +60,8 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  // The homepage ends with its own call-to-action chapter, so the footer CTA band is skipped there.
+  const isHome = usePathname() === '/';
   return (
     <footer className="relative bg-[#0A2540] text-white overflow-hidden">
       {/* Animated Background Elements */}
@@ -85,6 +97,7 @@ export default function Footer() {
       </div>
 
       {/* CTA Section */}
+      {!isHome && (
       <div className="relative border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-12 lg:py-20">
           <motion.div 
@@ -141,6 +154,7 @@ export default function Footer() {
           </motion.div>
         </div>
       </div>
+      )}
 
       {/* Newsletter Section */}
       <div className="relative border-b border-white/10">
@@ -211,8 +225,8 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-gray-400 mb-6 leading-relaxed">
-              Building powerful digital infrastructure for modern businesses through AI automation, 
-              intelligent marketing systems, and cutting-edge technology solutions.
+              Intelligence that transforms business. AI, intelligent automation, custom software and
+              digital infrastructure that help organisations operate better.
             </p>
             
             {/* Social Links */}
@@ -333,6 +347,22 @@ export default function Footer() {
                 </motion.li>
               ))}
             </ul>
+            <h4 className="font-bold text-lg mt-8 mb-4 flex items-center gap-2">
+              <div className="w-8 h-0.5 bg-[#F15924]" />
+              Tools
+            </h4>
+            <ul className="space-y-3">
+              {footerLinks.tools.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-gray-400 hover:text-[#F15924] hover:pl-2 transition-all inline-block"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             
             {/* Quick Contact */}
             <div className="mt-8 p-4 bg-white/5 rounded-xl border border-white/10">
@@ -395,17 +425,11 @@ export default function Footer() {
               © {new Date().getFullYear()} Immovables Digital Space. All rights reserved.
             </motion.p>
             <div className="flex items-center space-x-6">
-              <Link href="/privacy" className="text-gray-500 hover:text-white text-sm transition-colors">
-                Privacy Policy
-              </Link>
+              <span className="text-gray-500 text-sm">Intelligence that transforms business.</span>
               <span className="w-1 h-1 bg-gray-600 rounded-full" />
-              <Link href="/terms" className="text-gray-500 hover:text-white text-sm transition-colors">
-                Terms of Service
-              </Link>
-              <span className="w-1 h-1 bg-gray-600 rounded-full" />
-              <Link href="/sitemap" className="text-gray-500 hover:text-white text-sm transition-colors">
+              <a href="/sitemap.xml" className="text-gray-500 hover:text-white text-sm transition-colors">
                 Sitemap
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -414,6 +438,7 @@ export default function Footer() {
       {/* Scroll to Top Button */}
       <motion.button
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Back to top"
         whileHover={{ scale: 1.1, y: -5 }}
         whileTap={{ scale: 0.9 }}
         className="fixed bottom-8 right-8 w-12 h-12 bg-[#F15924] rounded-full flex items-center justify-center shadow-lg shadow-[#F15924]/25 z-50 hover:bg-[#FF6B35] transition-colors"

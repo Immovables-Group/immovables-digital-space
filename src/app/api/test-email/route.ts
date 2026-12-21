@@ -1,7 +1,16 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
-export async function GET() {
+/**
+ * SMTP diagnostic. Disabled unless EMAIL_TEST_KEY is set, and then only
+ * reachable with ?key=<EMAIL_TEST_KEY>, because it sends mail and reveals
+ * SMTP configuration.
+ */
+export async function GET(request: NextRequest) {
+  const key = process.env.EMAIL_TEST_KEY;
+  if (!key || request.nextUrl.searchParams.get('key') !== key) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
   try {
     console.log('=== Testing Email Configuration ===');
     console.log('Host:', process.env.EMAIL_HOST);
